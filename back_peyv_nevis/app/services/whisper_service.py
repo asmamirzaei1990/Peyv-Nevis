@@ -44,7 +44,7 @@ def get_model():
     base_model = WhisperModel(
         _resolve_model_path(),
         device=settings.whisper_device,
-        compute_type="int8",
+        compute_type=settings.whisper_compute_type,
         cpu_threads=settings.whisper_cpu_threads,
         num_workers=1,
     )
@@ -62,14 +62,15 @@ def transcribe_audio(audio_path: str | Path, language: str = "auto") -> dict:
     if lang_code not in {"auto", "fa", "en", "ku", "ckb", "kmr"}:
         lang_code = "auto"
 
-    if lang_code == "en":
-        whisper_language = "en"
-    elif lang_code == "kmr":
-        whisper_language = "tr"
-    else:
-        # برای فارسی، کوردی سورانی و حالت خودکار روی آواشناسی فارسی قفل شود تا الفبای لاتین یا سیریلیک ننویسد
-        whisper_language = "fa"
-
+    # Auto mode must remain genuinely automatic; forcing Persian here harms
+    # Kurdish and English recognition.
+    whisper_language = {
+        "fa": "fa",
+        "en": "en",
+        "ku": "ku",
+        "ckb": "ku",
+        "kmr": "tr",
+    }.get(lang_code)
 
     initial_prompt = LANGUAGE_PROMPTS.get(lang_code)
     model = get_model()
@@ -94,7 +95,9 @@ def transcribe_audio(audio_path: str | Path, language: str = "auto") -> dict:
     if not transcript:
         raise RuntimeError("Whisper متنی از فایل صوتی تشخیص نداد.")
 
-    detected = lang_code if lang_code in {"ku", "ckb", "kmr"} else (info.language or lang_code)
+    detected = {
+        "ckb": "ckb", "kmr": "kmr", "ku": "ku"
+    }.get(lang_code, info.language or lang_code)
 
     return {
         "text": transcript,

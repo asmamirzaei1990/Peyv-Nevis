@@ -7,3 +7,7 @@ __pycache__/
 .ruff_cache/
 storage/
 _backup*/
+
+venv_old/
+.env.*
+!.env.example

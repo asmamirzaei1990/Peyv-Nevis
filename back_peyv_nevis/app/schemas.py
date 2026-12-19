@@ -4,6 +4,11 @@ from pydantic import BaseModel, EmailStr, ConfigDict
 class RegisterRequest(BaseModel):
     email: EmailStr
     password: str
+    name: str | None = None
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
 
 class UserOut(BaseModel):
     id: int

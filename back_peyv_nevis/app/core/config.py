@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:3b"
     max_upload_mb: int = 500
+    max_audio_duration_seconds: int = 900
+    ffmpeg_timeout_seconds: int = 900
     cors_origins: str = "http://localhost:3000,http://localhost:5173"
 
     model_config = SettingsConfigDict(env_file=PROJECT_BASE_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
